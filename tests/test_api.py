@@ -106,3 +106,47 @@ def test_internal_error_returns_500(client, monkeypatch):
             "processing the question."
         )
     }
+
+
+def test_model_refusal_uses_fixed_text(client, monkeypatch):
+    monkeypatch.setattr(api, "search_chunks", lambda *a, **k: [])
+    monkeypatch.setattr(
+        api,
+        "generate_answer",
+        lambda *a, **k: {
+            "answered": False,
+            "answer": "Not covered, but it is probably 5%.",
+            "citations": [],
+        },
+    )
+
+    response = client.post("/ask", json={"question": "Pension rate?"})
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "question": "Pension rate?",
+        "answered": False,
+        "answer": api.REFUSAL_ANSWER,
+        "citations": [],
+    }
+
+
+def test_unexpected_error_returns_json_500():
+    @api.app.get("/_test_crash")
+    async def crash():
+        raise RuntimeError("Simulated unexpected failure.")
+
+    try:
+        # Not used as a context manager, so the lifespan (model loading)
+        # does not run.
+        test_client = TestClient(api.app, raise_server_exceptions=False)
+        response = test_client.get("/_test_crash")
+    finally:
+        api.app.router.routes = [
+            route
+            for route in api.app.router.routes
+            if getattr(route, "path", None) != "/_test_crash"
+        ]
+
+    assert response.status_code == 500
+    assert response.json() == {"error": "An internal error occurred."}

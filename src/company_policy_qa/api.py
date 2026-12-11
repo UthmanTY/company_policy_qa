@@ -15,6 +15,7 @@ from company_policy_qa.retrieval import (
     search_chunks,
 )
 from company_policy_qa.generation import (
+    REFUSAL_ANSWER,
     create_gemini_client,
     generate_answer,
 )
@@ -68,6 +69,18 @@ async def validation_exception_handler(
                 "1 to 1000 characters."
             )
         },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Return any unexpected failure as a JSON 500, never plain text."""
+
+    logger.exception("Unhandled error.", exc_info=exc)
+
+    return JSONResponse(
+        status_code=500,
+        content={"error": "An internal error occurred."},
     )
 
 
@@ -128,9 +141,19 @@ def ask_question(
             retrieved_chunks,
         )
 
+        if not result["answered"]:
+            # Always use the fixed refusal text, so a refusal can never
+            # include a guess written by the model.
+            return {
+                "question": payload.question,
+                "answered": False,
+                "answer": REFUSAL_ANSWER,
+                "citations": [],
+            }
+
         return {
             "question": payload.question,
-            "answered": result["answered"],
+            "answered": True,
             "answer": result["answer"],
             "citations": result["citations"],
         }
