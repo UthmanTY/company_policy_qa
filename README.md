@@ -263,7 +263,7 @@ uv run pytest -v
 
 ### Test Results
 
-All **23 automated tests** pass. The Gemini client is mocked, so the tests need no API key. Retrieval and generation quality are measured separately on the supplied evaluation questions.
+All **26 automated tests** pass. The Gemini client is mocked, so the tests need no API key. Retrieval and generation quality are measured separately on the supplied evaluation questions.
 
 ## Evaluation
 
@@ -348,7 +348,8 @@ company_policy_qa/
 - **Policy Coverage:** Answers are restricted to provided policy documents and do not infer or verify unstated company rules.
 - **Model Limitations:** Retrieval and generation can still produce incomplete or incorrect results. Citation validation checks that quotes come from the source, not that the answer is semantically correct.
 - **Partly covered questions:** If only part of a question is covered (for example, one of two sub-questions), the service returns `answered: true` and the answer says which part the policies do not cover. The contract has no "partially answered" state.
-- **Latency:** Each Gemini call has a 25-second timeout and one retry is allowed, so the worst case stays under the 60-second limit. A typical request takes about 2 seconds.
+- **Latency and provider errors:** A typical request takes about 2 seconds. When Gemini is temporarily unavailable (for example `503` "high demand", which occurred during testing), times out or rate-limits, the call is retried automatically up to 3 times, with a 12-second timeout per try and a short back-off between tries. Permanent errors such as an invalid API key are not retried. A second, validation-driven generation is only started if the first finished within 10 seconds, so the worst case is about 51 seconds, under the 60-second limit. If Gemini is still unavailable after the retries, the service returns HTTP 500.
+- **Gemini free-tier rate limit:** A free-tier Gemini API key allows **15 requests per minute** for this model. Sending questions faster than that makes Gemini return `429 RESOURCE_EXHAUSTED`, and the service returns HTTP 500 for those requests, because waiting for the quota to reset can take up to a minute. Use a paid-tier key, or keep the request rate under 15 per minute. Refused questions below the retrieval threshold do not call Gemini and do not count toward the limit.
 
 ## Results Summary
 

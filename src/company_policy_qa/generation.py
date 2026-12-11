@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import re
+import time
 
 from dotenv import load_dotenv
 from google import genai
@@ -12,6 +13,19 @@ MIN_RETRIEVAL_SCORE = 0.40
 # Total generation attempts per question. A second attempt is made only when
 # the model's output is malformed or fails citation validation.
 MAX_GENERATION_ATTEMPTS = 2
+
+# Time budget. Every /ask request must finish within 60 seconds.
+#
+# Each Gemini call is retried automatically by the SDK when Gemini is
+# temporarily unavailable (for example 503 "high demand") or times out:
+#   3 tries x 12 s timeout + waits of at most ~2 s and ~3 s = ~41 s worst case.
+# A second, validation-driven generation is only started if the first one
+# finished within VALIDATION_RETRY_CUTOFF_SECONDS, so the total worst case
+# is ~10 s + ~41 s = ~51 s, leaving headroom under the 60-second limit.
+GEMINI_TIMEOUT_MS = 12_000
+GEMINI_RETRY_ATTEMPTS = 3
+GEMINI_RETRY_STATUS_CODES = [408, 429, 500, 502, 503, 504, 529]
+VALIDATION_RETRY_CUTOFF_SECONDS = 10.0
 
 REFUSAL_ANSWER = (
     "The available company policies do not contain information "
@@ -24,7 +38,7 @@ load_dotenv()
 
 
 def create_gemini_client():
-    """Create and return a Gemini API client with a timeout."""
+    """Create a Gemini client with a timeout and retries for temporary errors."""
 
     api_key = os.getenv("GEMINI_API_KEY")
 
@@ -32,10 +46,17 @@ def create_gemini_client():
         raise ValueError("GEMINI_API_KEY was not found.")
 
     http_options = types.HttpOptions(
-        # Two attempts must fit inside the 60-second request limit.
-        timeout=25_000,
+        timeout=GEMINI_TIMEOUT_MS,
         retry_options=types.HttpRetryOptions(
-            attempts=1,
+            # Retry only temporary failures (overload, rate limit, server
+            # errors, timeouts). Permanent errors such as an invalid API key
+            # (400/403) fail immediately.
+            attempts=GEMINI_RETRY_ATTEMPTS,
+            initial_delay=1.0,
+            max_delay=4.0,
+            exp_base=2.0,
+            jitter=1.0,
+            http_status_codes=GEMINI_RETRY_STATUS_CODES,
         ),
     )
 
@@ -139,8 +160,16 @@ def generate_answer(
     prompt = build_prompt(question, retrieved_chunks)
 
     last_error = None
+    started = time.monotonic()
 
     for attempt in range(1, MAX_GENERATION_ATTEMPTS + 1):
+        if (
+            attempt > 1
+            and time.monotonic() - started > VALIDATION_RETRY_CUTOFF_SECONDS
+        ):
+            # Not enough time left for another full generation.
+            break
+
         try:
             response = client.models.generate_content(
                 model=model_name,
@@ -160,6 +189,7 @@ def generate_answer(
         except (ValueError, json.JSONDecodeError) as error:
             # json.JSONDecodeError is a ValueError subclass; listed for clarity.
             last_error = error
+            attempts_made = attempt
             logger.warning(
                 "Generation attempt %d failed validation: %s",
                 attempt,
@@ -168,7 +198,7 @@ def generate_answer(
 
     raise ValueError(
         f"Model output failed validation after "
-        f"{MAX_GENERATION_ATTEMPTS} attempts: {last_error}"
+        f"{attempts_made} attempt(s): {last_error}"
     )
 
 
