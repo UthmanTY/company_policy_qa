@@ -1,4 +1,3 @@
-
 import csv
 from pathlib import Path
 
@@ -9,7 +8,6 @@ from company_policy_qa.retrieval import (
     generate_embeddings,
     search_chunks,
 )
-
 
 # Load the evaluation questions.
 evaluation_file = Path("evaluation/test_questions.csv")
@@ -22,9 +20,7 @@ with evaluation_file.open(
     reader = csv.DictReader(file)
 
     if not {"id", "question"}.issubset(reader.fieldnames or []):
-        raise ValueError(
-            "The CSV must contain 'id' and 'question' columns."
-        )
+        raise ValueError("The CSV must contain 'id' and 'question' columns.")
 
     questions = list(reader)
 

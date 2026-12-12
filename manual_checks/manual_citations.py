@@ -1,6 +1,4 @@
-
 from company_policy_qa.generation import validate_citations
-
 
 retrieved_chunks = [
     {

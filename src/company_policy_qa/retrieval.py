@@ -5,9 +5,7 @@ from sentence_transformers import SentenceTransformer
 def load_embedding_model():
     """Load the pretrained sentence embedding model."""
 
-    model = SentenceTransformer(
-        "sentence-transformers/all-MiniLM-L6-v2"
-    )
+    model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
     return model
 
@@ -25,7 +23,6 @@ def generate_embeddings(model, chunks: list[dict]):
     )
 
     return embeddings
-
 
 
 def search_chunks(

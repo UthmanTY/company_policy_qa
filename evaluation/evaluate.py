@@ -116,10 +116,7 @@ def policy_sections(doc_id: str) -> dict[str, str] | None:
         if current is not None:
             sections[current].append(line)
 
-    return {
-        number: normalize("\n".join(lines))
-        for number, lines in sections.items()
-    }
+    return {number: normalize("\n".join(lines)) for number, lines in sections.items()}
 
 
 def check_contract(response: dict, question: str) -> list[str]:
@@ -209,8 +206,7 @@ def judge(question_id: str, answer: str, reviews: dict) -> tuple[str, str]:
 
     if review["outcome"] not in VALID_OUTCOMES:
         raise ValueError(
-            f"review.csv id {question_id}: invalid outcome "
-            f"{review['outcome']!r}"
+            f"review.csv id {question_id}: invalid outcome " f"{review['outcome']!r}"
         )
 
     return review["outcome"], review["notes"]

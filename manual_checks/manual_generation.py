@@ -10,7 +10,6 @@ from company_policy_qa.generation import (
     generate_answer,
 )
 
-
 documents = load_policy_documents()
 chunks = create_chunks(documents)
 

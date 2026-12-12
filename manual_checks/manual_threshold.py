@@ -1,4 +1,3 @@
-
 from company_policy_qa.ingestion import load_policy_documents
 from company_policy_qa.chunking import create_chunks
 from company_policy_qa.retrieval import (
@@ -11,7 +10,6 @@ from company_policy_qa.generation import (
     generate_answer,
 )
 
-
 documents = load_policy_documents()
 chunks = create_chunks(documents)
 
@@ -20,9 +18,7 @@ embeddings = generate_embeddings(model, chunks)
 
 client = create_gemini_client()
 
-questions = [
-    "I lost my work laptop. What should I do?"
-]
+questions = ["I lost my work laptop. What should I do?"]
 
 for question in questions:
     retrieved_chunks = search_chunks(

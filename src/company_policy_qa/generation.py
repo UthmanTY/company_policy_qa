@@ -83,16 +83,12 @@ def validate_citations(result: dict, retrieved_chunks: list[dict]) -> dict:
 
     if result["answered"] is False:
         if result["citations"]:
-            raise ValueError(
-                "An unanswered response must not contain citations."
-            )
+            raise ValueError("An unanswered response must not contain citations.")
 
         return result
 
     if not result["citations"]:
-        raise ValueError(
-            "An answered response must contain at least one citation."
-        )
+        raise ValueError("An answered response must contain at least one citation.")
 
     for citation in result["citations"]:
         if not isinstance(citation, dict):
@@ -114,8 +110,7 @@ def validate_citations(result: dict, retrieved_chunks: list[dict]) -> dict:
 
         if matching_chunk is None:
             raise ValueError(
-                "Citation references a document or section "
-                "that was not retrieved."
+                "Citation references a document or section " "that was not retrieved."
             )
 
         quote = citation.get("quote")
@@ -127,9 +122,7 @@ def validate_citations(result: dict, retrieved_chunks: list[dict]) -> dict:
         normalized_policy_text = normalize_text(matching_chunk["text"])
 
         if normalized_quote not in normalized_policy_text:
-            raise ValueError(
-                "Citation quote does not match the policy text."
-            )
+            raise ValueError("Citation quote does not match the policy text.")
 
     return result
 
@@ -163,10 +156,7 @@ def generate_answer(
     started = time.monotonic()
 
     for attempt in range(1, MAX_GENERATION_ATTEMPTS + 1):
-        if (
-            attempt > 1
-            and time.monotonic() - started > VALIDATION_RETRY_CUTOFF_SECONDS
-        ):
+        if attempt > 1 and time.monotonic() - started > VALIDATION_RETRY_CUTOFF_SECONDS:
             # Not enough time left for another full generation.
             break
 

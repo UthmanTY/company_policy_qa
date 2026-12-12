@@ -17,9 +17,6 @@ for doc_id, section_number in target_sections:
     print("=" * 60)
 
     for chunk in chunks:
-        if (
-            chunk["doc_id"] == doc_id
-            and chunk["section"] == section_number
-        ):
+        if chunk["doc_id"] == doc_id and chunk["section"] == section_number:
             print(chunk["text"])
             break

@@ -6,7 +6,6 @@ from company_policy_qa.retrieval import (
     search_chunks,
 )
 
-
 documents = load_policy_documents()
 chunks = create_chunks(documents)
 

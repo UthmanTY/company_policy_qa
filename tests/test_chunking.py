@@ -15,13 +15,9 @@ def test_create_chunks():
         assert chunk["text"].strip()
 
     annual_leave_chunks = [
-        chunk for chunk in chunks
-        if chunk["doc_id"] == "01_annual_leave_policy"
+        chunk for chunk in chunks if chunk["doc_id"] == "01_annual_leave_policy"
     ]
 
     assert len(annual_leave_chunks) == 6
 
-    assert any(
-        chunk["section"] == "5"
-        for chunk in annual_leave_chunks
-    )
+    assert any(chunk["section"] == "5" for chunk in annual_leave_chunks)

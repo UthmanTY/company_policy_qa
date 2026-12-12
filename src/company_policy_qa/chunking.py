@@ -1,5 +1,6 @@
 from pathlib import Path
 
+
 def parse_heading(heading: str) -> tuple[str, str] | None:
     """Extract the section number and title from a Markdown heading."""
 
@@ -46,9 +47,7 @@ def extract_sections(document: dict) -> list[dict]:
         if heading_info is not None:
             # Save the previous section before starting another.
             if current_section is not None:
-                current_section["text"] = "\n".join(
-                    current_section["lines"]
-                ).strip()
+                current_section["text"] = "\n".join(current_section["lines"]).strip()
 
                 del current_section["lines"]
                 sections.append(current_section)
@@ -58,7 +57,7 @@ def extract_sections(document: dict) -> list[dict]:
             current_section = {
                 "section": section_number,
                 "title": section_title,
-                "lines": [line]
+                "lines": [line],
             }
 
         elif current_section is not None:
@@ -66,9 +65,7 @@ def extract_sections(document: dict) -> list[dict]:
 
     # Save the final section.
     if current_section is not None:
-        current_section["text"] = "\n".join(
-            current_section["lines"]
-        ).strip()
+        current_section["text"] = "\n".join(current_section["lines"]).strip()
 
         del current_section["lines"]
         sections.append(current_section)
@@ -90,7 +87,7 @@ def create_chunks(documents: list[dict]) -> list[dict]:
             chunk = {
                 "doc_id": doc_id,
                 "section": section["section"],
-                "text": section["text"]
+                "text": section["text"],
             }
 
             chunks.append(chunk)

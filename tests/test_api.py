@@ -58,9 +58,7 @@ def test_ask_endpoint_returns_answer(client, monkeypatch):
 
     response = client.post(
         "/ask",
-        json={
-            "question": "How many days of annual leave do I get?"
-        },
+        json={"question": "How many days of annual leave do I get?"},
     )
 
     assert response.status_code == 200
@@ -101,10 +99,7 @@ def test_internal_error_returns_500(client, monkeypatch):
 
     assert response.status_code == 500
     assert response.json() == {
-        "error": (
-            "An internal error occurred while "
-            "processing the question."
-        )
+        "error": ("An internal error occurred while " "processing the question.")
     }
 
 

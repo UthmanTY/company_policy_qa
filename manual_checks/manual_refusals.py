@@ -1,4 +1,3 @@
-
 from company_policy_qa.ingestion import load_policy_documents
 from company_policy_qa.chunking import create_chunks
 from company_policy_qa.retrieval import (
@@ -10,7 +9,6 @@ from company_policy_qa.generation import (
     create_gemini_client,
     generate_answer,
 )
-
 
 documents = load_policy_documents()
 chunks = create_chunks(documents)

@@ -165,8 +165,7 @@ def ask_question(
             status_code=500,
             content={
                 "error": (
-                    "An internal error occurred while "
-                    "processing the question."
+                    "An internal error occurred while " "processing the question."
                 )
             },
         )
